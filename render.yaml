@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: smartq-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOW_IN_MEMORY_FALLBACK
+        value: "false"
+      - key: USE_IN_MEMORY_DB
+        value: "false"
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
