@@ -22,7 +22,47 @@ function getTransporter() {
   return transporter;
 }
 
+async function sendViaBrevo({ to, subject, html, text }) {
+  try {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        'api-key': env.brevo.apiKey,
+      },
+      body: JSON.stringify({
+        sender: {
+          name: env.brevo.senderName,
+          email: env.brevo.senderEmail,
+        },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html || `<p>${text || ''}</p>`,
+        textContent: text || '',
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.warn(`[Email/Brevo] Failed (${res.status}):`, data.message || JSON.stringify(data));
+      return { delivered: false, error: data.message || `HTTP ${res.status}` };
+    }
+
+    console.log(`[Email/Brevo] Sent to ${to} | Subject: ${subject} | messageId: ${data.messageId || 'ok'}`);
+    return { delivered: true, provider: 'brevo', messageId: data.messageId };
+  } catch (err) {
+    console.warn('[Email/Brevo] Error:', err.message);
+    return { delivered: false, error: err.message };
+  }
+}
+
 async function sendEmail({ to, subject, html, text }) {
+  // Prefer Brevo HTTPS API (works on Render Free tier where SMTP ports 465/587 are blocked)
+  if (env.brevo.apiKey) {
+    return sendViaBrevo({ to, subject, html, text });
+  }
+
   const client = getTransporter();
   if (!client) {
     if (env.isDev) {
@@ -39,7 +79,8 @@ async function sendEmail({ to, subject, html, text }) {
       text,
       html,
     });
-    return { delivered: true, messageId: info.messageId };
+    console.log(`[Email/SMTP] Sent to ${to} | Subject: ${subject}`);
+    return { delivered: true, provider: 'smtp', messageId: info.messageId };
   } catch (err) {
     console.warn('[Email] Failed to send email:', err.message);
     return { delivered: false, error: err.message };

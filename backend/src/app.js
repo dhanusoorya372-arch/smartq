@@ -17,6 +17,9 @@ const pushRoutes = require('./routes/pushRoutes');
 
 const app = express();
 
+// Trust first proxy (required on Render/Netlify/reverse proxies for express-rate-limit & IP detection)
+app.set('trust proxy', 1);
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({

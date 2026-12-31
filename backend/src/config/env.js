@@ -23,6 +23,11 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || 'SmartQ Hospital <smartqmanag@gmail.com>',
   },
+  brevo: {
+    apiKey: process.env.BREVO_API_KEY || '',
+    senderEmail: process.env.BREVO_SENDER_EMAIL || 'smartqmanag@gmail.com',
+    senderName: process.env.BREVO_SENDER_NAME || 'SmartQ Hospital',
+  },
   vapid: {
     publicKey: process.env.VAPID_PUBLIC_KEY || '',
     privateKey: process.env.VAPID_PRIVATE_KEY || '',
