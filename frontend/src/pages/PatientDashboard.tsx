@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api, getApiErrorMessage } from '../lib/api';
 import { getSocket } from '../lib/socket';
+import { subscribeToPushNotifications } from '../lib/pushNotifications';
 import { formatCurrency, formatDate, formatTime12h, getDepartmentName } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -34,6 +35,21 @@ export const PatientDashboard: React.FC = () => {
   const [selectedReceipt, setSelectedReceipt] = useState<Appointment | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [enablingPush, setEnablingPush] = useState(false);
+
+  const handleEnableMobileAlerts = async () => {
+    setEnablingPush(true);
+    try {
+      const result = await subscribeToPushNotifications();
+      if (result.ok) {
+        toast.success('Mobile Alerts Ready', result.message);
+      } else {
+        toast.warning('Could Not Enable Push', result.message);
+      }
+    } finally {
+      setEnablingPush(false);
+    }
+  };
 
   const loadAppointments = useCallback(async () => {
     setLoading(true);
@@ -117,6 +133,14 @@ export const PatientDashboard: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleEnableMobileAlerts}
+            disabled={enablingPush}
+            className="btn-secondary"
+          >
+            <BellRing className="h-4 w-4 text-amber-500" />
+            {enablingPush ? 'Enabling...' : 'Enable Mobile Alerts'}
+          </button>
           <Link to="/live-queue" className="btn-secondary">
             <Radio className="h-4 w-4 text-care-600" /> Track Queue
           </Link>

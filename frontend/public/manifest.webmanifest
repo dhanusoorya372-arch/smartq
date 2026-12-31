@@ -1,0 +1,17 @@
+{
+  "name": "SmartQ Hospital Queue",
+  "short_name": "SmartQ",
+  "description": "Book hospital appointments online, receive digital tokens, and track your queue in real time.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FB",
+  "theme_color": "#0B63CE",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

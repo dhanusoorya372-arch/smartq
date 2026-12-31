@@ -11,6 +11,7 @@ const {
   emitTokenAlert,
 } = require('./socketService');
 const { sendTurnAlertEmail, sendUpcomingTurnAlertEmail } = require('./emailService');
+const { sendPushToTarget } = require('./pushService');
 const { AppError } = require('../middleware/errorHandler');
 
 async function generateNextToken(doctorObjectId, queueDate) {
@@ -308,6 +309,18 @@ async function checkAndSendUpcomingAlerts(appointments, doctor, duration, curren
         createdAt: new Date().toISOString(),
       },
     });
+
+    sendPushToTarget({
+      userId: apt.patientId?._id,
+      appointmentId: apt.appointmentId,
+      payload: {
+        title,
+        body: message,
+        tag: `smartq-one-away-${apt.appointmentId}`,
+        url: `/live-queue?appointmentId=${apt.appointmentId}`,
+        stage: 'one_away',
+      },
+    }).catch(() => {});
   }
 }
 
@@ -359,6 +372,18 @@ async function promoteNextWaitingPatient(doctor, queueDate) {
       createdAt: new Date().toISOString(),
     },
   });
+
+  sendPushToTarget({
+    userId: next.patientId?._id,
+    appointmentId: next.appointmentId,
+    payload: {
+      title,
+      body: message,
+      tag: `smartq-turn-${next.appointmentId}`,
+      url: `/live-queue?appointmentId=${next.appointmentId}`,
+      stage: 'your_turn',
+    },
+  }).catch(() => {});
 
   return next;
 }

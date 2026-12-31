@@ -21,11 +21,11 @@ import { formatDate, formatRelativeTime, formatTime12h, getTodayISO } from '../l
 import {
   isAlertSoundEnabled,
   playTokenAlertChime,
-  requestBrowserNotificationPermission,
   setAlertSoundEnabled,
   shouldFireTokenAlert,
   showBrowserNotification,
 } from '../lib/alertSound';
+import { subscribeToPushNotifications } from '../lib/pushNotifications';
 import { useToast } from '../context/ToastContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSpinner } from '../components/LoadingSpinner';
@@ -200,9 +200,13 @@ export const LiveQueuePage: React.FC = () => {
     setSoundEnabled(next);
     setAlertSoundEnabled(next);
     if (next) {
-      await requestBrowserNotificationPermission();
       playTokenAlertChime('one_away');
-      toast.info('Token Alerts Enabled', 'You will hear a chime and get an alert 1 token before & when your token arrives.');
+      const result = await subscribeToPushNotifications(tracked?.appointmentId);
+      if (result.ok) {
+        toast.success('Token Alerts Enabled', result.message);
+      } else {
+        toast.warning('Sound Alerts Enabled', result.message);
+      }
     }
   };
 

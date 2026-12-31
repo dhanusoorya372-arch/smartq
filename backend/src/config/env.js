@@ -21,7 +21,12 @@ const env = {
     secure: String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true',
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || 'SmartQ Hospital <no-reply@smartq.hospital>',
+    from: process.env.SMTP_FROM || 'SmartQ Hospital <smartqmanag@gmail.com>',
+  },
+  vapid: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+    subject: process.env.VAPID_SUBJECT || 'mailto:smartqmanag@gmail.com',
   },
 };
 
